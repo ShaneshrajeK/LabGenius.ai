@@ -1,0 +1,9 @@
+"""SQLAlchemy declarative base for LABGENIUS."""
+
+from __future__ import annotations
+
+from sqlalchemy.orm import DeclarativeBase
+
+
+class Base(DeclarativeBase):
+    """Shared declarative base for all SQLAlchemy ORM models."""

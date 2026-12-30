@@ -1,0 +1,340 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  /* Application Canvas & Background Character */
+  --lg-bg-canvas: #F8FAFC;
+  --lg-bg-canvas-gradient: linear-gradient(180deg, #EEF3F7 0%, #F8FAFC 240px, #F8FAFC 100%);
+
+  /* Surface Hierarchy (8 Distinct Levels) */
+  --lg-surface-sidebar: #0F172A;
+  --lg-surface-sidebar-elevated: #1E293B;
+  --lg-surface-sidebar-hover: rgba(148, 163, 184, 0.14);
+  --lg-surface-header: #FFFFFF;
+  --lg-surface-card: #FFFFFF;
+  --lg-surface-panel: #F1F5F9;
+  --lg-surface-panel-subtle: #F8FAFC;
+  --lg-surface-elevated: #FFFFFF;
+  --lg-surface-backdrop: rgba(15, 23, 42, 0.45);
+
+  /* Text Hierarchy (WCAG 2.2 AA Verified) */
+  --lg-text-primary: #0F172A;
+  --lg-text-secondary: #334155;
+  --lg-text-muted: #475569;
+  --lg-text-placeholder: #64748B;
+  --lg-text-inverse: #F8FAFC;
+  --lg-text-sidebar: #CBD5E1;
+  --lg-text-sidebar-muted: #94A3B8;
+
+  /* Borders & Dividers */
+  --lg-border-subtle: #E2E8F0;
+  --lg-border-default: #CBD5E1;
+  --lg-border-strong: #94A3B8;
+  --lg-border-sidebar: #1E293B;
+
+  /* Calibrated Scientific Accents */
+  --lg-accent-primary: #0F766E;
+  --lg-accent-primary-hover: #115E59;
+  --lg-accent-primary-soft: #F0FDFA;
+  --lg-accent-primary-border: #99F6E4;
+  --lg-accent-sidebar-indicator: #2DD4BF;
+  --lg-accent-secondary: #0369A1;
+  --lg-accent-secondary-soft: #F0F9FF;
+  --lg-accent-secondary-border: #BAE6FD;
+
+  /* Semantic Status & Feedback */
+  --lg-success-text: #047857;
+  --lg-success-bg: #ECFDF5;
+  --lg-success-border: #A7F3D0;
+  --lg-warning-text: #B45309;
+  --lg-warning-bg: #FFFBEB;
+  --lg-warning-border: #FDE68A;
+  --lg-error-text: #B91C1C;
+  --lg-error-bg: #FEF2F2;
+  --lg-error-border: #FECACA;
+  --lg-info-text: #0369A1;
+  --lg-info-bg: #F0F9FF;
+  --lg-info-border: #BAE6FD;
+
+  /* Interactive States */
+  --lg-focus-ring: #0F766E;
+  --lg-hover-surface: #F1F5F9;
+  --lg-row-hover: #F8FAFC;
+  --lg-row-selected: #F0FDFA;
+  --lg-disabled-bg: #F1F5F9;
+  --lg-disabled-text: #64748B;
+
+  /* Controlled Geometry & Depth */
+  --lg-radius-xs: 4px;
+  --lg-radius-sm: 6px;
+  --lg-radius-md: 8px;
+  --lg-radius-lg: 10px;
+  --lg-shadow-card: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --lg-shadow-popover: 0 10px 24px -4px rgba(15, 23, 42, 0.14), 0 4px 8px -2px rgba(15, 23, 42, 0.06);
+  --lg-shadow-modal: 0 22px 44px -8px rgba(15, 23, 42, 0.22), 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+
+  /* Stage 03 Typography Scale */
+  --lg-type-page: clamp(1.625rem, 1.45rem + 0.65vw, 1.875rem);
+  --lg-type-section: 1.1875rem;
+  --lg-type-card: 0.9375rem;
+  --lg-type-body: 0.875rem;
+  --lg-type-dense: 0.8125rem;
+  --lg-type-secondary: 0.78125rem;
+  --lg-type-label: 0.75rem;
+  --lg-type-meta: 0.6875rem;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    background-color: var(--lg-bg-canvas);
+    color: var(--lg-text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--lg-type-body);
+    line-height: 1.55;
+    background-color: var(--lg-bg-canvas);
+    background-image: var(--lg-bg-canvas-gradient);
+    background-attachment: fixed;
+    color: var(--lg-text-primary);
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .lg-card {
+    background-color: var(--lg-surface-card);
+    border: 1px solid var(--lg-border-subtle);
+    border-radius: var(--lg-radius-md);
+    box-shadow: var(--lg-shadow-card);
+  }
+
+  .lg-panel {
+    background-color: var(--lg-surface-panel);
+    border: 1px solid var(--lg-border-subtle);
+    border-radius: var(--lg-radius-md);
+  }
+
+  .lg-panel-subtle {
+    background-color: var(--lg-surface-panel-subtle);
+    border: 1px solid var(--lg-border-subtle);
+    border-radius: var(--lg-radius-sm);
+  }
+
+  .lg-popover {
+    background-color: var(--lg-surface-elevated);
+    border: 1px solid var(--lg-border-default);
+    border-radius: var(--lg-radius-lg);
+    box-shadow: var(--lg-shadow-popover);
+  }
+
+  .lg-modal {
+    background-color: var(--lg-surface-elevated);
+    border: 1px solid var(--lg-border-default);
+    border-radius: var(--lg-radius-lg);
+    box-shadow: var(--lg-shadow-modal);
+  }
+
+  .lg-drawer {
+    background-color: var(--lg-surface-elevated);
+    border-left: 1px solid var(--lg-border-default);
+    box-shadow: var(--lg-shadow-modal);
+  }
+
+  .lg-input,
+  .lg-select,
+  .lg-textarea {
+    font-size: var(--lg-type-dense);
+    line-height: 1.45;
+    font-weight: 400;
+    background-color: var(--lg-surface-card);
+    color: var(--lg-text-primary);
+    border: 1px solid var(--lg-border-default);
+    border-radius: var(--lg-radius-sm);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .lg-input::placeholder,
+  .lg-textarea::placeholder {
+    color: var(--lg-text-placeholder);
+    font-weight: 400;
+  }
+
+  .lg-input:hover:not(:disabled),
+  .lg-select:hover:not(:disabled),
+  .lg-textarea:hover:not(:disabled) {
+    border-color: var(--lg-border-strong);
+  }
+
+  .lg-input:focus,
+  .lg-select:focus,
+  .lg-textarea:focus {
+    outline: none;
+    border-color: var(--lg-focus-ring);
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+  }
+
+  .lg-input:disabled,
+  .lg-select:disabled,
+  .lg-textarea:disabled {
+    background-color: var(--lg-disabled-bg);
+    color: var(--lg-disabled-text);
+    cursor: not-allowed;
+  }
+
+  .lg-input-error {
+    border-color: var(--lg-error-text);
+  }
+
+  .lg-checkbox,
+  .lg-radio {
+    accent-color: var(--lg-accent-primary);
+    border-radius: var(--lg-radius-xs);
+    cursor: pointer;
+  }
+
+  .lg-checkbox:focus-visible,
+  .lg-radio:focus-visible {
+    outline: 2px solid var(--lg-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .lg-file-input {
+    font-size: var(--lg-type-dense);
+    line-height: 1.45;
+    background-color: var(--lg-surface-panel-subtle);
+    color: var(--lg-text-secondary);
+    border: 1px dashed var(--lg-border-default);
+    border-radius: var(--lg-radius-sm);
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .lg-file-input:hover:not(:disabled) {
+    border-color: var(--lg-accent-primary);
+    background-color: var(--lg-accent-primary-soft);
+  }
+
+  .lg-file-input:focus-visible {
+    outline: none;
+    border-color: var(--lg-focus-ring);
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.18);
+  }
+
+  /* Centralized Stage 03 Typographic Hierarchy Classes */
+  .lg-page-title {
+    font-size: var(--lg-type-page);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--lg-text-primary);
+    text-wrap: balance;
+  }
+
+  .lg-section-title {
+    font-size: var(--lg-type-section);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--lg-text-primary);
+  }
+
+  .lg-card-title {
+    font-size: var(--lg-type-card);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--lg-text-primary);
+  }
+
+  .lg-body {
+    font-size: var(--lg-type-body);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--lg-text-secondary);
+  }
+
+  .lg-prose {
+    font-size: var(--lg-type-body);
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--lg-text-secondary);
+    max-width: 72ch;
+  }
+
+  .lg-secondary {
+    font-size: var(--lg-type-secondary);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--lg-text-muted);
+  }
+
+  .lg-label {
+    display: block;
+    font-size: var(--lg-type-label);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--lg-text-primary);
+  }
+
+  .lg-helper {
+    font-size: var(--lg-type-meta);
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--lg-text-muted);
+  }
+
+  .lg-meta {
+    font-size: var(--lg-type-meta);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--lg-text-muted);
+  }
+
+  .lg-kpi {
+    font-family: var(--font-sans);
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--lg-text-primary);
+  }
+
+  .lg-num {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lg-code-id {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lg-nav-group-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    color: var(--lg-text-sidebar-muted);
+  }
+}

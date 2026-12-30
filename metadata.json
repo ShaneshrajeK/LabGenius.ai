@@ -1,0 +1,6 @@
+{
+  "name": "LABGENIUS",
+  "description": "Evidence-grounded scientific research and experimental optimization platform — Module 02 Repository Scaffolding, CI & Auth/DB Foundation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

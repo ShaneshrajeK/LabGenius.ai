@@ -1,0 +1,174 @@
+{
+  "dataset_name": "labgenius-scientific-retrieval-eval-v1",
+  "description": "Controlled scientific literature evaluation benchmark for chemical synthesis, catalysis, electrochemistry, and reaction limitations. Used to reproducibly evaluate BGE-small + source-aware ranking with Precision@k, Recall@k, HitRate@k, MRR, and nDCG@k without fabricating experimental observations.",
+  "corpus": [
+    {
+      "doc_id": "suzuki-exp-1",
+      "paper_id": "11111111-1111-1111-1111-000000000001",
+      "paper_title": "Micellar Aqueous Palladium-Catalyzed Suzuki-Miyaura Cross-Coupling",
+      "doi": "10.1021/jacs.0c12345",
+      "page_num": 2,
+      "section_title": "Experimental Section",
+      "content": "4-Bromoanisole (1.0 mmol), phenylboronic acid (1.2 mmol), Pd(OAc)2 (0.5 mol%), and SPhos (1.0 mol%) were stirred with K3PO4 (2.0 equiv) in aqueous TPGS-750-M surfactant (2 wt%) at 45 °C for 6 h under argon.",
+      "tags": ["suzuki-miyaura", "palladium", "micellar", "temperature", "solvent"]
+    },
+    {
+      "doc_id": "suzuki-res-1",
+      "paper_id": "11111111-1111-1111-1111-000000000001",
+      "paper_title": "Micellar Aqueous Palladium-Catalyzed Suzuki-Miyaura Cross-Coupling",
+      "doi": "10.1021/jacs.0c12345",
+      "page_num": 3,
+      "section_title": "Results and Discussion",
+      "content": "4-Methoxybiphenyl was isolated in 94% yield under micellar aqueous conditions at 45 °C, whereas control reactions in neat water without surfactant afforded only 28% conversion due to poor substrate solubilization.",
+      "tags": ["suzuki-miyaura", "yield", "micellar"]
+    },
+    {
+      "doc_id": "suzuki-lim-1",
+      "paper_id": "11111111-1111-1111-1111-000000000001",
+      "paper_title": "Micellar Aqueous Palladium-Catalyzed Suzuki-Miyaura Cross-Coupling",
+      "doi": "10.1021/jacs.0c12345",
+      "page_num": 5,
+      "section_title": "Limitations",
+      "content": "Sterically encumbered ortho-disubstituted aryl chlorides exhibited slow oxidative addition and incomplete conversion below 60 °C, and moisture-sensitive heteroaryl boronates suffered competitive protodeboronation.",
+      "tags": ["limitations", "aryl-chlorides", "protodeboronation"]
+    },
+    {
+      "doc_id": "buchwald-exp-1",
+      "paper_id": "11111111-1111-1111-1111-000000000002",
+      "paper_title": "BrettPhos Palladacycle Precatalysts for Buchwald-Hartwig Amination",
+      "doi": "10.1039/d2sc00412a",
+      "page_num": 2,
+      "section_title": "Experimental Section",
+      "content": "Aryl chloride (1.0 mmol), morpholine (1.2 mmol), BrettPhos Pd G3 (0.25 mol%), and NaOtBu (1.4 mmol) were combined in anhydrous 1,4-dioxane and heated at 85 °C for 3 h under nitrogen.",
+      "tags": ["buchwald-hartwig", "amination", "brettphos", "dioxane"]
+    },
+    {
+      "doc_id": "buchwald-res-1",
+      "paper_id": "11111111-1111-1111-1111-000000000002",
+      "paper_title": "BrettPhos Palladacycle Precatalysts for Buchwald-Hartwig Amination",
+      "doi": "10.1039/d2sc00412a",
+      "page_num": 4,
+      "section_title": "Results and Discussion",
+      "content": "Replacing NaOtBu with weaker soluble organic bases such as DBU suppressed base-mediated ester saponification while maintaining 89% isolated C-N coupling yield across functionalized heterocycles.",
+      "tags": ["buchwald-hartwig", "base", "functional-group-tolerance"]
+    },
+    {
+      "doc_id": "co2rr-exp-1",
+      "paper_id": "11111111-1111-1111-1111-000000000003",
+      "paper_title": "Electrochemical CO2 Reduction over Oxide-Derived Copper Catalysts",
+      "doi": "10.1021/acscatal.1c04512",
+      "page_num": 3,
+      "section_title": "Experimental Section",
+      "content": "Electrolysis was conducted in CO2-saturated 0.1 M KHCO3 electrolyte (pH 6.8) at -1.05 V vs RHE using a gas diffusion electrode separated by an anion exchange membrane.",
+      "tags": ["electrochemistry", "co2-reduction", "copper", "khco3"]
+    },
+    {
+      "doc_id": "co2rr-res-1",
+      "paper_id": "11111111-1111-1111-1111-000000000003",
+      "paper_title": "Electrochemical CO2 Reduction over Oxide-Derived Copper Catalysts",
+      "doi": "10.1021/acscatal.1c04512",
+      "page_num": 5,
+      "section_title": "Results and Discussion",
+      "content": "Oxide-derived Cu nanostructured electrodes suppressed competing hydrogen evolution and achieved 64% Faradaic efficiency toward ethylene at -1.05 V vs RHE over 8 hours of continuous operation.",
+      "tags": ["electrochemistry", "faradaic-efficiency", "ethylene"]
+    },
+    {
+      "doc_id": "hydrog-exp-1",
+      "paper_id": "11111111-1111-1111-1111-000000000004",
+      "paper_title": "Asymmetric Hydrogenation of Enamides Using Rhodium-Josiphos Catalysts",
+      "doi": "10.1002/anie.202201988",
+      "page_num": 2,
+      "section_title": "Experimental Section",
+      "content": "High-pressure hydrogenation was performed in a stainless-steel autoclave charged with 20 bar H2 gas, [Rh(cod)2]BF4 (0.2 mol%), and Josiphos ligand in degassed trifluoroethanol at 25 °C for 12 h.",
+      "tags": ["hydrogenation", "rhodium", "pressure", "trifluoroethanol"]
+    },
+    {
+      "doc_id": "hydrog-char-1",
+      "paper_id": "11111111-1111-1111-1111-000000000004",
+      "paper_title": "Asymmetric Hydrogenation of Enamides Using Rhodium-Josiphos Catalysts",
+      "doi": "10.1002/anie.202201988",
+      "page_num": 4,
+      "section_title": "Characterization",
+      "content": "Enantiomeric excess was determined by chiral supercritical fluid chromatography (SFC, Chiralpak OD-H, 98% ee) alongside 1H and 31P NMR reaction monitoring.",
+      "tags": ["enantiomeric-excess", "sfc", "characterization"]
+    },
+    {
+      "doc_id": "photoredox-exp-1",
+      "paper_id": "11111111-1111-1111-1111-000000000005",
+      "paper_title": "Visible-Light Photoredox Decarboxylative Arylation with Nickel Co-Catalysis",
+      "doi": "10.1021/jacs.9b11201",
+      "page_num": 2,
+      "section_title": "Experimental Section",
+      "content": "Irradiation with 450 nm blue LEDs at 28 °C using Ir[dF(CF3)ppy]2(dtbbpy)PF6 (1 mol%) and NiCl2·glyme (5 mol%) in DMF afforded decarboxylative C(sp3)-C(sp2) coupling products.",
+      "tags": ["photoredox", "nickel", "blue-led", "dmf"]
+    },
+    {
+      "doc_id": "poisoning-lim-1",
+      "paper_id": "11111111-1111-1111-1111-000000000006",
+      "paper_title": "Thiol Poisoning and Palladium Nanoparticle Sintering in Continuous Flow",
+      "doi": "10.1021/acs.oprd.0c00311",
+      "page_num": 6,
+      "section_title": "Limitations",
+      "content": "Trace sulfur impurities above 50 ppm irreversibly poisoned supported Pd/C catalysts during continuous flow cross-coupling, requiring inline scavenger cartridges to maintain turnover numbers.",
+      "tags": ["poisoning", "sulfur", "continuous-flow", "limitations"]
+    },
+    {
+      "doc_id": "refs-noise-1",
+      "paper_id": "11111111-1111-1111-1111-000000000001",
+      "paper_title": "Micellar Aqueous Palladium-Catalyzed Suzuki-Miyaura Cross-Coupling",
+      "doi": "10.1021/jacs.0c12345",
+      "page_num": 9,
+      "section_title": "References",
+      "content": "(1) Miyaura, N.; Suzuki, A. Palladium-Catalyzed Cross-Coupling Reactions of Organoboron Compounds. Chem. Rev. 1995, 95, 2457-2483. (2) Lipshutz, B. H. J. Org. Chem. 2011.",
+      "tags": ["references"]
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q-suzuki-conditions",
+      "query": "aqueous surfactant TPGS-750-M Suzuki-Miyaura temperature K3PO4 Pd(OAc)2 SPhos",
+      "relevant_grades": {
+        "suzuki-exp-1": 2,
+        "suzuki-res-1": 1
+      }
+    },
+    {
+      "query_id": "q-protodeboronation-limitations",
+      "query": "limitations ortho-disubstituted aryl chlorides protodeboronation heteroaryl boronates",
+      "relevant_grades": {
+        "suzuki-lim-1": 2
+      }
+    },
+    {
+      "query_id": "q-buchwald-base",
+      "query": "BrettPhos Pd G3 Buchwald-Hartwig amination DBU ester saponification 1,4-dioxane",
+      "relevant_grades": {
+        "buchwald-res-1": 2,
+        "buchwald-exp-1": 1
+      }
+    },
+    {
+      "query_id": "q-co2rr-faradaic",
+      "query": "oxide-derived copper Faradaic efficiency ethylene KHCO3 -1.05 V vs RHE",
+      "relevant_grades": {
+        "co2rr-res-1": 2,
+        "co2rr-exp-1": 1
+      }
+    },
+    {
+      "query_id": "q-rhodium-pressure",
+      "query": "high-pressure 20 bar H2 autoclave rhodium Josiphos trifluoroethanol",
+      "relevant_grades": {
+        "hydrog-exp-1": 2,
+        "hydrog-char-1": 1
+      }
+    },
+    {
+      "query_id": "q-sulfur-poisoning",
+      "query": "trace sulfur impurities ppm Pd/C catalyst poisoning continuous flow scavenger",
+      "relevant_grades": {
+        "poisoning-lim-1": 2
+      }
+    }
+  ]
+}

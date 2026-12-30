@@ -1,0 +1,106 @@
+name: labgenius-local
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-labgenius}
+      POSTGRES_USER: ${POSTGRES_USER:-labgenius}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-labgenius_local_dev_only}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-labgenius} -d ${POSTGRES_DB:-labgenius}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backend-migrate:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labgenius}:${POSTGRES_PASSWORD:-labgenius_local_dev_only}@postgres:5432/${POSTGRES_DB:-labgenius}
+      DIRECT_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labgenius}:${POSTGRES_PASSWORD:-labgenius_local_dev_only}@postgres:5432/${POSTGRES_DB:-labgenius}
+      SUPABASE_URL: ${SUPABASE_URL:-https://example.supabase.co}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: development
+      APP_VERSION: 0.2.0
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labgenius}:${POSTGRES_PASSWORD:-labgenius_local_dev_only}@postgres:5432/${POSTGRES_DB:-labgenius}
+      DIRECT_MIGRATION_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-labgenius}:${POSTGRES_PASSWORD:-labgenius_local_dev_only}@postgres:5432/${POSTGRES_DB:-labgenius}
+      SUPABASE_URL: ${SUPABASE_URL:-https://example.supabase.co}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      CORS_ALLOW_CREDENTIALS: "true"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-helium}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET:-labgenius-papers}
+      SUPABASE_DATASETS_BUCKET: ${SUPABASE_DATASETS_BUCKET:-labgenius-datasets}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-bge_small}
+      EMBEDDING_MODEL_ID: ${EMBEDDING_MODEL_ID:-BAAI/bge-small-en-v1.5}
+      LITERATURE_CONTACT_EMAIL: ${LITERATURE_CONTACT_EMAIL:-}
+      WORKFLOW_MAX_ATTEMPTS: ${WORKFLOW_MAX_ATTEMPTS:-3}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_APP_ENV: development
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:-https://example.supabase.co}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-local-dev-placeholder-anon-key}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_APP_ENV: development
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:-https://example.supabase.co}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-local-dev-placeholder-anon-key}
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
