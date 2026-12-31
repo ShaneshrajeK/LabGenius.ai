@@ -29,6 +29,7 @@ import { parseCsvText, sha256Hex, validateDatasetRows } from "./datasets.ts";
 import { generateGroundedHypothesis } from "./gemini.ts";
 import { runConstrainedBayesianOptimization, trainAndEvaluateModels } from "./modeling.ts";
 import { buildResearchReport, HUMAN_GATE_NODES, WORKFLOW_NODES } from "./workflow.ts";
+import { sanitizeLogError } from "./security.ts";
 
 export const labRouter = express.Router();
 
@@ -52,7 +53,7 @@ labRouter.get("/projects/:projectId/chemistry", requireAuth, async (req: AuthReq
       .orderBy(desc(reactions.createdAt));
     res.json({ data: { chemicals: chemRows, reactions: rxnRows } });
   } catch (error) {
-    console.error("Chemistry fetch failed:", error);
+    console.error("Chemistry fetch failed:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load chemistry records." } });
   }
 });
@@ -146,7 +147,7 @@ labRouter.post("/projects/:projectId/chemistry/reactions", requireAuth, async (r
     }
     res.status(201).json({ data: rxn });
   } catch (error) {
-    console.error("Reaction creation failed:", error);
+    console.error("Reaction creation failed:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to create reaction." } });
   }
 });
@@ -176,7 +177,7 @@ labRouter.get("/projects/:projectId/hypotheses", requireAuth, async (req: AuthRe
     }
     res.json({ data: results });
   } catch (error) {
-    console.error("Failed to load hypotheses:", error);
+    console.error("Failed to load hypotheses:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load hypotheses." } });
   }
 });
@@ -286,8 +287,8 @@ labRouter.post("/projects/:projectId/hypotheses/generate", requireAuth, async (r
 
     res.status(201).json({ data: { ...hyp, versions: [ver] } });
   } catch (error) {
-    console.error("Hypothesis generation failed:", error);
-    const msg = error instanceof Error ? error.message : "Hypothesis generation failed.";
+    const msg = error instanceof Error ? sanitizeLogError(error) : "Hypothesis generation failed.";
+    console.error("Hypothesis generation failed:", msg);
     res.status(502).json({ error: { code: "GEMINI_ERROR", message: msg } });
   }
 });
@@ -354,7 +355,7 @@ labRouter.post(
 
       res.json({ data: updatedVer });
     } catch (error) {
-      console.error("Hypothesis review failed:", error);
+      console.error("Hypothesis review failed:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to record hypothesis review." } });
     }
   }
@@ -385,7 +386,7 @@ labRouter.get("/projects/:projectId/datasets", requireAuth, async (req: AuthRequ
     }
     res.json({ data: results });
   } catch (error) {
-    console.error("Failed to list datasets:", error);
+    console.error("Failed to list datasets:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load datasets." } });
   }
 });
@@ -518,7 +519,7 @@ labRouter.post(
 
       res.status(201).json({ data: nextVer });
     } catch (error) {
-      console.error("Dataset version creation failed:", error);
+      console.error("Dataset version creation failed:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to create dataset version." } });
     }
   }
@@ -549,7 +550,7 @@ labRouter.get("/projects/:projectId/experiments", requireAuth, async (req: AuthR
       })),
     });
   } catch (error) {
-    console.error("Failed to list experiments:", error);
+    console.error("Failed to list experiments:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load experiments." } });
   }
 });
@@ -606,7 +607,7 @@ labRouter.post("/projects/:projectId/experiments", requireAuth, async (req: Auth
 
     res.status(201).json({ data: { ...exp, results } });
   } catch (error) {
-    console.error("Failed to create experiment:", error);
+    console.error("Failed to create experiment:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to record experiment." } });
   }
 });
@@ -645,7 +646,7 @@ labRouter.get("/projects/:projectId/modeling/workspace", requireAuth, async (req
       },
     });
   } catch (error) {
-    console.error("Failed to load modeling workspace:", error);
+    console.error("Failed to load modeling workspace:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load modeling workspace." } });
   }
 });
@@ -863,7 +864,7 @@ labRouter.patch(
       }
       res.json({ data: updated });
     } catch (error) {
-      console.error("Recommendation review failed:", error);
+      console.error("Recommendation review failed:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to update recommendation." } });
     }
   }
@@ -884,7 +885,7 @@ labRouter.get("/projects/:projectId/workflows", requireAuth, async (req: AuthReq
       .orderBy(desc(backgroundJobs.createdAt));
     res.json({ data: jobs });
   } catch (error) {
-    console.error("Failed to list workflows:", error);
+    console.error("Failed to list workflows:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load workflow jobs." } });
   }
 });
@@ -944,7 +945,7 @@ labRouter.post("/projects/:projectId/workflows/start", requireAuth, async (req: 
 
     res.status(201).json({ data: job });
   } catch (error) {
-    console.error("Failed to start workflow:", error);
+    console.error("Failed to start workflow:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to start workflow." } });
   }
 });
@@ -1043,7 +1044,7 @@ labRouter.post(
 
       res.json({ data: updated });
     } catch (error) {
-      console.error("Workflow action failed:", error);
+      console.error("Workflow action failed:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to execute workflow action." } });
     }
   }
@@ -1063,7 +1064,7 @@ labRouter.get("/projects/:projectId/reports", requireAuth, async (req: AuthReque
       .orderBy(desc(researchReports.createdAt));
     res.json({ data: reps });
   } catch (error) {
-    console.error("Failed to list reports:", error);
+    console.error("Failed to list reports:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load research reports." } });
   }
 });
@@ -1163,7 +1164,7 @@ labRouter.post("/projects/:projectId/reports/generate", requireAuth, async (req:
 
     res.status(201).json({ data: created });
   } catch (error) {
-    console.error("Report generation failed:", error);
+    console.error("Report generation failed:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to generate research report." } });
   }
 });
@@ -1201,7 +1202,7 @@ labRouter.get(
       res.setHeader("Content-Disposition", `attachment; filename="labgenius-${rep.id}.md"`);
       res.send(rep.reportMarkdown);
     } catch (error) {
-      console.error("Report export failed:", error);
+      console.error("Report export failed:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to export report." } });
     }
   }

@@ -3,6 +3,7 @@ import type { Request, Response, NextFunction } from "express";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { adminAuth } from "../lib/firebase-admin.ts";
 import { getOrCreateUser } from "../db/users.ts";
+import { sanitizeLogError } from "../server/security.ts";
 
 export interface AppUser {
   id: number;
@@ -55,7 +56,7 @@ export const requireAuth = async (
     };
     next();
   } catch (error) {
-    console.error("Auth verification or user sync failed:", error);
+    console.error("Auth verification or user sync failed:", sanitizeLogError(error));
     const isDbError =
       error instanceof Error && error.message.startsWith("Database query failed");
     res.status(isDbError ? 500 : 401).json({

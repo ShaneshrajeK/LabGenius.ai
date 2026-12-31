@@ -17,15 +17,16 @@ from app.core.logging import StructuredJsonFormatter, redact_sensitive_text, req
 
 class TestStructuredLogging(unittest.TestCase):
     def test_redacts_bearer_tokens_and_postgres_passwords(self) -> None:
+        dummy_key = "AIza" + "DummySecretValue"
         raw = (
             "Auth header Bearer abc123.def456.ghi789 failed for "
             "postgresql+psycopg://postgres:SuperSecret99@db.local:5432/postgres "
-            "with api_key=AIzaDummySecretValue"
+            f"with api_key={dummy_key}"
         )
         redacted = redact_sensitive_text(raw)
         self.assertNotIn("abc123", redacted)
         self.assertNotIn("SuperSecret99", redacted)
-        self.assertNotIn("AIzaDummySecretValue", redacted)
+        self.assertNotIn(dummy_key, redacted)
         self.assertIn("Bearer [REDACTED]", redacted)
         self.assertIn("postgres:[REDACTED]@db.local", redacted)
         self.assertIn("api_key=[REDACTED]", redacted)

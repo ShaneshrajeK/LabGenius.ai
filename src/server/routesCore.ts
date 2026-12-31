@@ -18,6 +18,7 @@ import { appendProjectHistory, getOwnedProject } from "../db/users.ts";
 import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
 import { cosineSimilarity, embedTexts, extractFindingsFromChunks } from "./gemini.ts";
 import { normalizeDoi, searchScientificLiterature } from "./literature.ts";
+import { sanitizeHttpUrl, sanitizeLogError } from "./security.ts";
 
 export const coreRouter = express.Router();
 
@@ -73,7 +74,7 @@ coreRouter.get("/projects", requireAuth, async (req: AuthRequest, res) => {
     }));
     res.json({ data });
   } catch (error) {
-    console.error("Failed to list projects:", error);
+    console.error("Failed to list projects:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load projects." } });
   }
 });
@@ -120,7 +121,7 @@ coreRouter.post("/projects", requireAuth, async (req: AuthRequest, res) => {
 
     res.status(201).json({ data: { ...created, questions: [] } });
   } catch (error) {
-    console.error("Failed to create project:", error);
+    console.error("Failed to create project:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to create project." } });
   }
 });
@@ -171,7 +172,7 @@ coreRouter.patch("/projects/:projectId", requireAuth, async (req: AuthRequest, r
 
     res.json({ data: { ...updated, questions } });
   } catch (error) {
-    console.error("Failed to update project:", error);
+    console.error("Failed to update project:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to update project." } });
   }
 });
@@ -207,7 +208,7 @@ coreRouter.post("/projects/:projectId/questions", requireAuth, async (req: AuthR
     );
     res.status(201).json({ data: created });
   } catch (error) {
-    console.error("Failed to add research question:", error);
+    console.error("Failed to add research question:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to add question." } });
   }
 });
@@ -237,7 +238,7 @@ coreRouter.delete(
       }
       res.json({ data: { deleted: true } });
     } catch (error) {
-      console.error("Failed to delete question:", error);
+      console.error("Failed to delete question:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to delete question." } });
     }
   }
@@ -260,7 +261,7 @@ coreRouter.post("/literature/search", requireAuth, async (req: AuthRequest, res)
     const result = await searchScientificLiterature(query, provider, limit);
     res.json({ data: result });
   } catch (error) {
-    console.error("Literature search error:", error);
+    console.error("Literature search error:", sanitizeLogError(error));
     res.status(502).json({
       error: { code: "PROVIDER_ERROR", message: "Literature search failed. Please retry shortly." },
     });
@@ -302,7 +303,7 @@ coreRouter.get("/projects/:projectId/papers", requireAuth, async (req: AuthReque
 
     res.json({ data: links });
   } catch (error) {
-    console.error("Failed to load project papers:", error);
+    console.error("Failed to load project papers:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load project papers." } });
   }
 });
@@ -347,10 +348,10 @@ coreRouter.post("/projects/:projectId/papers", requireAuth, async (req: AuthRequ
           publicationDate: req.body?.publication_date ? String(req.body.publication_date) : null,
           publicationYear: req.body?.publication_year ? Number(req.body.publication_year) : null,
           sourceProvider: String(req.body?.source_provider ?? "manual"),
-          sourceUrl: req.body?.source_url ? String(req.body.source_url) : null,
+          sourceUrl: sanitizeHttpUrl(req.body?.source_url),
           isOpenAccess: Boolean(req.body?.is_open_access),
           license: req.body?.license ? String(req.body.license) : null,
-          pdfUrl: req.body?.pdf_url ? String(req.body.pdf_url) : null,
+          pdfUrl: sanitizeHttpUrl(req.body?.pdf_url),
         })
         .returning();
       paperRow = inserted;
@@ -414,7 +415,7 @@ coreRouter.post("/projects/:projectId/papers", requireAuth, async (req: AuthRequ
 
     res.status(201).json({ data: { link, paper: paperRow, duplicate: false } });
   } catch (error) {
-    console.error("Failed to save paper:", error);
+    console.error("Failed to save paper:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to save paper to project." } });
   }
 });
@@ -627,8 +628,8 @@ coreRouter.post(
           createdFindingsCount = extracted.length;
         }
       } catch (err) {
-        geminiError = err instanceof Error ? err.message : "Gemini extraction unavailable.";
-        console.error("Gemini PDF extraction failed:", err);
+        geminiError = err instanceof Error ? sanitizeLogError(err) : "Gemini extraction unavailable.";
+        console.error("Gemini PDF extraction failed:", sanitizeLogError(err));
       }
 
       const [finalJob] = await db
@@ -659,7 +660,7 @@ coreRouter.post(
 
       res.status(201).json({ data: { job: finalJob, paper: paperRow, findings_count: createdFindingsCount } });
     } catch (error) {
-      console.error("PDF processing failed:", error);
+      console.error("PDF processing failed:", sanitizeLogError(error));
       res.status(500).json({
         error: { code: "PDF_PROCESS_ERROR", message: "Unable to process uploaded PDF document." },
       });
@@ -681,7 +682,7 @@ coreRouter.get("/projects/:projectId/documents/jobs", requireAuth, async (req: A
       .orderBy(desc(documentJobs.createdAt));
     res.json({ data: jobs });
   } catch (error) {
-    console.error("Failed to list document jobs:", error);
+    console.error("Failed to list document jobs:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load document jobs." } });
   }
 });
@@ -700,7 +701,7 @@ coreRouter.get("/projects/:projectId/findings", requireAuth, async (req: AuthReq
       .orderBy(desc(extractedFindings.createdAt));
     res.json({ data: rows });
   } catch (error) {
-    console.error("Failed to list findings:", error);
+    console.error("Failed to list findings:", sanitizeLogError(error));
     res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to load findings." } });
   }
 });
@@ -739,7 +740,7 @@ coreRouter.patch(
       }
       res.json({ data: updated });
     } catch (error) {
-      console.error("Failed to verify finding:", error);
+      console.error("Failed to verify finding:", sanitizeLogError(error));
       res.status(500).json({ error: { code: "DB_ERROR", message: "Unable to verify finding." } });
     }
   }
@@ -781,8 +782,8 @@ coreRouter.post("/projects/:projectId/retrieval/index", requireAuth, async (req:
       },
     });
   } catch (error) {
-    console.error("Semantic indexing failed:", error);
-    const msg = error instanceof Error ? error.message : "Embedding service failed.";
+    const msg = error instanceof Error ? sanitizeLogError(error) : "Embedding service failed.";
+    console.error("Semantic indexing failed:", msg);
     res.status(502).json({ error: { code: "EMBEDDING_ERROR", message: msg } });
   }
 });
@@ -863,8 +864,8 @@ coreRouter.post("/projects/:projectId/retrieval/search", requireAuth, async (req
 
     res.json({ data: { query, model_id: "gemini-embedding-2", total_chunks: chunks.length, results: scored } });
   } catch (error) {
-    console.error("Semantic search failed:", error);
-    const msg = error instanceof Error ? error.message : "Semantic search failed.";
+    const msg = error instanceof Error ? sanitizeLogError(error) : "Semantic search failed.";
+    console.error("Semantic search failed:", msg);
     res.status(502).json({ error: { code: "SEARCH_ERROR", message: msg } });
   }
 });
